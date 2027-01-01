@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f19" />
+    <title>ReelCue</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div class="app">
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            <h1>ReelCue</h1>
+        </div>
+        <div class="topbar-actions">
+            <button id="langToggle" class="btn-ghost" type="button">EN</button>
+            <button id="settingsBtn" class="btn-ghost hidden" type="button">⚙️</button>
+        </div>
+    </header>
+
+    <!-- 1. Login / Username Entry -->
+    <section id="loginView" class="card">
+        <h2 data-i18n="loginTitle">Connect your Letterboxd</h2>
+        <p class="muted" data-i18n="loginDesc">Enter your Letterboxd username to load your watchlist or discover new films.</p>
+        <form id="loginForm" class="stack">
+            <input
+                    id="usernameInput"
+                    type="text"
+                    autocomplete="username"
+                    placeholder="e.g. janedoe"
+                    required
+            />
+            <button id="loginSubmit" class="btn-primary" type="submit" data-i18n="continueBtn">Continue</button>
+        </form>
+        <p id="loginError" class="error hidden"></p>
+    </section>
+
+    <!-- 2. Main App -->
+    <main id="mainView" class="hidden stack">
+        <div class="card status-bar">
+            <div>
+                <strong id="activeUsername">@user</strong>
+                <span class="muted"> • <span id="watchlistCount">0</span> <span data-i18n="filmsLabel">films</span></span>
+            </div>
+            <div class="status-actions">
+                <span id="syncBadge" class="badge hidden"></span>
+                <button id="switchUserBtn" class="btn-link" type="button" data-i18n="switchUser">Switch</button>
+            </div>
+        </div>
+
+        <!-- 5-Step Vibe Wizard -->
+        <section id="wizardView" class="card stack">
+            <div class="wizard-header">
+                <span id="wizardStepLabel" class="muted">1 / 5</span>
+                <button id="wizardResetBtn" class="btn-link" type="button" data-i18n="resetBtn">Reset</button>
+            </div>
+            <h2 id="wizardQuestion"></h2>
+            <div id="wizardOptions" class="options-grid"></div>
+            <div class="wizard-footer">
+                <button id="wizardBackBtn" class="btn-secondary hidden" type="button" data-i18n="backBtn">Back</button>
+                <button id="quickPickBtn" class="btn-ghost" type="button" data-i18n="surpriseMe">Surprise me</button>
+            </div>
+        </section>
+
+        <!-- Movie Result Card -->
+        <section id="resultView" class="card hidden stack">
+            <div class="movie-layout">
+                <img id="moviePoster" class="poster" alt="Movie poster" />
+                <div class="movie-info stack-sm">
+                    <div class="title-row">
+                        <h2 id="movieTitle"></h2>
+                        <span id="movieYear" class="muted"></span>
+                    </div>
+                    <div id="movieMeta" class="meta-row muted"></div>
+                    <div id="movieGenres" class="chips"></div>
+                    <p id="movieOverview" class="overview"></p>
+                    <div class="links-row">
+                        <a id="letterboxdLink" class="btn-secondary" target="_blank" rel="noopener">Letterboxd</a>
+                        <a id="trailerLink" class="btn-secondary hidden" target="_blank" rel="noopener" data-i18n="trailerBtn">Trailer</a>
+                    </div>
+                </div>
+            </div>
+
+            <p id="exactMatchNote" class="muted small hidden" data-i18n="relaxedMatchNote">
+                No exact match found, so we picked the closest movie for you.
+            </p>
+
+            <div class="action-row">
+                <button id="watchedBtn" class="btn-primary" type="button" data-i18n="watchedBtn">Watched</button>
+                <button id="snoozeBtn" class="btn-secondary" type="button" data-i18n="snoozeBtn">Remind later</button>
+                <button id="saveWatchlistBtn" class="btn-secondary hidden" type="button" data-i18n="addWatchlistBtn">Save to Watchlist</button>
+            </div>
+            <div class="action-row">
+                <button id="pickAnotherBtn" class="btn-ghost" type="button" data-i18n="pickAnother">Pick another</button>
+                <button id="backToWizardBtn" class="btn-ghost" type="button" data-i18n="changeFilters">Change filters</button>
+            </div>
+        </section>
+
+        <p id="appError" class="error hidden"></p>
+        <p id="appToast" class="toast hidden"></p>
+    </main>
+
+    <!-- 3. Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-card stack">
+            <div class="modal-header">
+                <h2 data-i18n="settingsTitle">Settings</h2>
+                <button id="closeSettingsBtn" class="btn-ghost" type="button">✕</button>
+            </div>
+
+            <div class="stack-sm">
+                <label class="field">
+                    <span data-i18n="inactivityLabel">Remind after inactive days</span>
+                    <input id="inactivityInput" type="number" min="1" max="60" />
+                </label>
+                <label class="field">
+                    <span data-i18n="cooldownLabel">Cooldown days before re-suggesting</span>
+                    <input id="cooldownInput" type="number" min="0" max="120" />
+                </label>
+                <label class="field">
+                    <span data-i18n="probLabel">Random suggestion chance (%)</span>
+                    <input id="probInput" type="number" min="0" max="100" />
+                </label>
+                <button id="saveSettingsBtn" class="btn-primary" type="button" data-i18n="saveBtn">Save settings</button>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="stack-sm">
+                <button id="syncNowBtn" class="btn-secondary" type="button" data-i18n="syncNowBtn">Sync Watchlist now</button>
+                <button id="pushToggleBtn" class="btn-secondary" type="button" data-i18n="enablePushBtn">Enable Push Notifications</button>
+                <p class="muted small" data-i18n="iosHint">On iOS Safari, tap Share → Add to Home Screen first to enable notifications.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
